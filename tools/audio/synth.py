@@ -29,7 +29,7 @@ def room(x,wet=.18,d=.5):                     # short diffuse stone-hall tail
     for ms,g in((23,.6),(37,.5),(53,.42),(71,.34),(97,.27),(131,.2),(173,.14),(227,.1)): k=int(SR*ms/1000); o[k:]+=wet*g*y[:-k]*2
     return o
 def save(x,name,peak=.8,sub='sfx',q=4):
-    x=np.atleast_2d(x.T).T if x.ndim==2 else x[:,None]; x=x/np.abs(x).max()*peak
+    x=x if x.ndim==2 else x[:,None]; x=x-x.mean(0); x=x/np.abs(x).max()*peak
     if sub=='sfx': x[-400:]*=np.linspace(1,0,400)[:,None]
     p=f'{OUT}/{sub}/{name}.wav'; w=wave.open(p,'wb'); w.setnchannels(x.shape[1]); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32767).astype('<i2').tobytes()); w.close()
     if sub=='music': subprocess.run(['ffmpeg','-y','-loglevel','error','-i',p,'-c:a','libvorbis','-q:a',str(q),p[:-3]+'ogg'],check=True); os.remove(p)
@@ -37,8 +37,11 @@ def thud(f,w=1.,d=.28): return modal(d,f,STONE,26)*w+env(lp(noise(d),1800),.001,
 def slide(d,f0=900): n=noise(d); e=np.sin(np.pi*np.linspace(0,1,len(n))**.7)**1.5; return lp(n,f0)*e*1.6
 # selection: fingertip on stone with a hint of glass
 save(mix((0,env(lp(noise(.03),4000),.001,160)*.6),(0,modal(.16,1180,GLASS,34)*.5)),'select',.34)
-for i,f in enumerate((168,181,155)): save(room(mix((0,slide(.11)*.35),(at(.085),thud(f))),.10,.18),f'move_{i+1}',.62)
-save(room(mix((0,slide(.17,1500)*.45),(at(.165),thud(140,1.15)),(at(.20),thud(210,.3,.12))),.12,.2),'move_knight',.68)
+for i,f in enumerate((168,181,155)): save(room(thud(f),.10,.18),f'move_{i+1}',.62)       # lands on contact: no lead-in
+save(room(mix((0,thud(140,1.15)),(at(.035),thud(210,.3,.12))),.12,.2),'move_knight',.68)
+# travel sounds play while the piece is moving
+save(slide(.20),'slide',.20)
+save(slide(.26,1600),'leap',.20)
 for i,f in enumerate((120,108)):
     sh=sum((np.pad(modal(.16,rng.uniform(1900,4200),GLASS,40)*.16,(at(.02+j*.022),0))[:at(.4)] if False else np.concatenate([np.zeros(at(.02+j*.022)),modal(.16,rng.uniform(1900,4200),GLASS,40)*.16,np.zeros(at(.4)-at(.02+j*.022)-at(.16))]) for j in range(6)))
     save(room(mix((0,env(noise(.05),.0005,90)*.9),(0,thud(f,1.5,.35)),(0,modal(.4,52,[(1,1,1)],14)*1.1),(0,sh)),.14,.3),f'capture_{i+1}',.82)

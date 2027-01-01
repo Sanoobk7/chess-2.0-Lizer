@@ -4,7 +4,7 @@ extends Node
 
 const SFX_DIR := "res://assets/audio/sfx/"
 const MUSIC_DIR := "res://assets/audio/music/"
-const SFX_NAMES: Array[String] = ["select", "move_1", "move_2", "move_3", "move_knight",
+const SFX_NAMES: Array[String] = ["select", "move_1", "move_2", "move_3", "move_knight", "slide", "leap",
 	"capture_1", "capture_2", "capture_heavy", "invalid", "check", "checkmate", "draw",
 	"turn", "button", "borrow", "ignite", "promote"]
 const VOICES := 8

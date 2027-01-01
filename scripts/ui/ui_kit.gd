@@ -6,8 +6,9 @@ const BODY := preload("res://assets/fonts/body.ttf")
 const TITLE := preload("res://assets/fonts/title.ttf")
 const BODY_SIZE := 16
 const TITLE_SIZE := 27
-## 44 base pixels is at least 48dp on every supported phone width.
-const TOUCH := 44.0
+## The base width of 360 maps to the narrowest common phone (360dp), so this is
+## at least Android's recommended 48dp everywhere.
+const TOUCH := 48.0
 const UI_DIR := "res://assets/sprites/ui/"
 
 static var _theme: Theme

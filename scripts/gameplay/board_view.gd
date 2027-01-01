@@ -209,6 +209,7 @@ func play_move(move: ChessMove, state: BoardState, engine: RulesEngine, dragged 
 		if move.is_castle():
 			_slide_castling_rook(move, speed)
 		if not dragged:
+			_sound(&"play", ["leap" if _leaps(move, mover) else "slide"])
 			await PieceAnimator.travel(mover, geometry.center_of(move.to), move, speed)
 		else:
 			await PieceAnimator.drop(mover, geometry.center_of(move.to), speed)
@@ -244,6 +245,11 @@ func _slide_castling_rook(move: ChessMove, speed: float) -> void:
 	rook.square = squares.y
 	create_tween().tween_property(rook, "position", geometry.center_of(squares.y), 0.26 * speed) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+
+func _leaps(move: ChessMove, mover: PieceSprite) -> bool:
+	var style := move.borrowed_type if move.is_borrowed() else mover.type
+	return PieceLibrary.of(style).travel == PieceDefinition.Travel.LEAP
 
 
 func _play_move_sound(mover: PieceSprite) -> void:

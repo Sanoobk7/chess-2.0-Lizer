@@ -23,6 +23,9 @@ const DEFAULTS := {
 	"seen_rules": false,
 }
 
+## Off during automated tests so they never touch the player's preferences.
+var persistent := true
+
 var _values: Dictionary = DEFAULTS.duplicate()
 
 
@@ -38,7 +41,8 @@ func set_value(key: String, value: Variant) -> void:
 	if _values[key] == value:
 		return
 	_values[key] = value
-	save_to(PATH)
+	if persistent:
+		save_to(PATH)
 	changed.emit()
 
 

@@ -244,4 +244,8 @@ int main(int c,char**v){ init(); string cmd=c>1?v[1]:"";
             double b[6]={}; for(int it=0;it<3000;it++){double gr[6]={};double cnt=0;for(auto&z:all)for(auto&f:z.feats){double s=0;for(int t=1;t<6;t++)s+=b[t]*f[t];double y=z.out>0?1:z.out<0?0:.5,e=y-1/(1+exp(-s));for(int t=1;t<6;t++)gr[t]+=e*f[t];cnt++;}for(int t=1;t<6;t++)b[t]+=1.5*(gr[t]/max(1.,cnt)-0.0005*b[t]);}
             double u=(b[2]+b[3])/6; printf("   fitted values (minor=3): P %.2f N %.2f B %.2f R %.2f Q %.2f\n",b[1]/u,b[2]/u,b[3]/u,b[4]/u,b[5]/u); }
         return 0;}
-    fprintf(stderr,"usage: sim perft|divide <rules> <depth> [fen] | play|transfer <rules> <games> <dW> <dB> [varplies seed values]\n"); return 1; }
+    if(cmd=="openings"){ // rules depth: exact score of every first move, in centipawns for White
+        Rules r=ruleset(v[2]); int d=atoi(v[3]); Pos p=fromFen(START); Move m[512]; int n=legal(p,r,m); vector<pair<int,string>> o(n); atomic<int> nx{0}; vector<thread> th;
+        for(int t=0;t<4;t++)th.emplace_back([&]{for(;;){int i=nx++; if(i>=n)return; Search s; s.r=r; memset(s.killers,0,sizeof s.killers); Pos q=p; make(q,r,m[i]); int sc=0; for(int k=1;k<d;k++)sc=-s.ab(q,k,-INF,INF,1); o[i]={sc,str(m[i])};}}); for(auto&t:th)t.join();
+        sort(o.rbegin(),o.rend()); printf("%s depth %d:",v[2],d); for(auto&x:o)printf(" %s %+d",x.second.c_str(),x.first); puts(""); return 0;}
+    fprintf(stderr,"usage: sim perft|divide <rules> <depth> [fen] | openings <rules> <depth> | fixtures <rules> <count> <seed> | play|transfer|handicap <rules> <games> <dW> <dB> [varplies seed values]\n"); return 1; }

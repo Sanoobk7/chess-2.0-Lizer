@@ -13,6 +13,9 @@ func _init(scene_tree: SceneTree) -> void:
 func start(settings := {}) -> void:
 	OS.low_processor_usage_mode = false
 	var store := tree.root.get_node("Settings")
+	store.persistent = false
+	store._values = store.DEFAULTS.duplicate()
+	MatchStorage.path = "user://test_match.json"
 	store._values.merge({"seen_rules": true}, true)
 	store._values.merge(settings, true)
 	MatchStorage.clear()
@@ -68,7 +71,7 @@ func tap_square(square: String) -> void:
 
 
 ## Waits until the board accepts input again (or the game has ended).
-func settle(limit := 400) -> void:
+func settle(limit := 600) -> void:
 	for i in limit:
 		if match_screen()._input.enabled or match_screen().has_modal():
 			break

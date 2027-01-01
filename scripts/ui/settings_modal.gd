@@ -51,7 +51,7 @@ func _add_choice(key: String, title: String, options: Array) -> void:
 		Settings.set_value(key, next == 1 if Settings.get_value(key) is bool else next)
 		refresh.call()
 	var button := UiKit.button("", advance)
-	button.custom_minimum_size.y = 40
+	button.custom_minimum_size.y = 46
 	var line := UiKit.row(8)
 	line.set_anchors_preset(Control.PRESET_FULL_RECT)
 	line.offset_left = 12
