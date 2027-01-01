@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PieceDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/piece_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pieces/sol_queen.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pieces/luna_queen.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/glyph_queen.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+type = 5
+sol_texture = ExtResource("2")
+luna_texture = ExtResource("3")
+glyph = ExtResource("4")
+travel = 0
+base_time = 0.15
+time_per_square = 0.014
+lift = 6.0
+landing_squash = 0.07
+transition = 7
+weight = 1.7

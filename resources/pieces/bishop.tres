@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PieceDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/piece_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pieces/sol_bishop.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pieces/luna_bishop.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/glyph_bishop.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+type = 3
+sol_texture = ExtResource("2")
+luna_texture = ExtResource("3")
+glyph = ExtResource("4")
+travel = 0
+base_time = 0.17
+time_per_square = 0.02
+lift = 3.0
+landing_squash = 0.06
+transition = 1
+weight = 1.0

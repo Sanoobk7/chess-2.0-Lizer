@@ -1,0 +1,9 @@
+.godot/
+.import/
+*.translation
+/build/
+/android/
+export_credentials.cfg
+*.keystore
+tools/sim/sim
+__pycache__/
