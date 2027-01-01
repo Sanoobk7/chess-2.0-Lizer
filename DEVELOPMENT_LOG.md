@@ -24,4 +24,5 @@
 - Spent pieces lost their faction's hue; each side now cools towards its own tint.
 - Interface tests overwrote the real settings file; they now use separate storage.
 - The interface test runner passed tests that had crashed; a test without checks now fails.
+- The emulator's splash screen revealed that piece sprites were clipped at the bottom; canvas extended by 4 pixels.
 - Buttons were 44dp on narrow phones; raised to 48dp.

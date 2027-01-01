@@ -8,7 +8,7 @@ const SHADOW := preload("res://assets/sprites/effects/shadow.png")
 ## Spent pieces cool towards these, so the faction stays readable.
 const DRAIN_TINTS: Array[Vector3] = [Vector3(0.74, 0.61, 0.54), Vector3(0.46, 0.47, 0.72)]
 ## Sprite centre relative to the centre of its square.
-const SPRITE_OFFSET := Vector2(0, -9)
+const SPRITE_OFFSET := Vector2(0, -7)
 const SHADOW_OFFSET := Vector2(0, 12)
 
 var side := Chess.Side.SOL

@@ -3,6 +3,7 @@ extends Screen
 ## Title screen.
 
 var _column := UiKit.column(8)
+var _language_button: Button
 
 
 func _ready() -> void:
@@ -36,8 +37,20 @@ func _ready() -> void:
 	pair.custom_minimum_size.x = 264
 	pair.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_column.add_child(pair)
+	# The button names the other language in that language, so either reader finds it.
+	_add_button("", func() -> void:
+		var vietnamese := TranslationServer.get_locale() == "vi"
+		Settings.set_value("language", Settings.Language.ENGLISH if vietnamese else Settings.Language.VIETNAMESE)
+		_name_language_button(), false)
+	_language_button = _column.get_child(-1)
+	_name_language_button()
+	Settings.changed.connect(_name_language_button)
 	add_child(_column)
 	_layout()
+
+
+func _name_language_button() -> void:
+	_language_button.text = "English" if TranslationServer.get_locale() == "vi" else "Tiếng Việt"
 
 
 func _add_button(text: String, action: Callable, gold: bool) -> void:

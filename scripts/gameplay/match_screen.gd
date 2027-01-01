@@ -3,8 +3,8 @@ extends Screen
 ## Conducts a game: gestures in, MatchState decides, BoardView and HUD show.
 
 const ENDING_TEXT := {
-	MatchState.Ending.CHECKMATE: "by checkmate",
-	MatchState.Ending.RESIGNATION: "by resignation",
+	MatchState.Ending.CHECKMATE: "%s wins by checkmate. Moves: %d",
+	MatchState.Ending.RESIGNATION: "%s wins by resignation. Moves: %d",
 	MatchState.Ending.STALEMATE: "Stalemate: no legal move, no check.",
 	MatchState.Ending.REPETITION: "The same position occurred three times.",
 	MatchState.Ending.QUIET_LIMIT: "Fifty moves each without a capture or pawn move.",
@@ -31,7 +31,7 @@ func _ready() -> void:
 	_input.dragged.connect(_on_dragged)
 	_input.released.connect(_on_released)
 	_hud.action.connect(_on_action)
-	Settings.changed.connect(_apply_seating)
+	Settings.changed.connect(_apply_settings)
 	get_viewport().size_changed.connect(_layout)
 	_view.sync(game.current(), game.last_move(), game.engine)
 	_apply_seating()
@@ -50,6 +50,12 @@ func _is_tabletop() -> bool:
 
 func _bottom_side() -> int:
 	return Chess.Side.SOL if _is_tabletop() else game.side_to_move()
+
+
+func _apply_settings() -> void:
+	_apply_seating()
+	if _input.enabled:
+		_hud.show_match(game)
 
 
 func _apply_seating() -> void:
@@ -135,15 +141,14 @@ func _finish() -> void:
 
 func _show_result() -> void:
 	var title := "DRAW"
-	var message: String = ENDING_TEXT[game.ending]
+	var message := tr(ENDING_TEXT[game.ending])
 	if game.winner >= 0:
 		title = "CHECKMATE" if game.ending == MatchState.Ending.CHECKMATE else "GAME OVER"
-		var count := ceili(game.moves.size() / 2.0)
-		message = "%s wins %s in %d %s." % [Chess.side_name(game.winner), message, count, "move" if count == 1 else "moves"]
+		message = message % [Chess.side_name(game.winner), ceili(game.moves.size() / 2.0)]
 	if game.ending == MatchState.Ending.CHECKMATE:
 		var rescuer := game.engine.exhausted_rescuer(game.current())
 		if rescuer >= 0:
-			message += "\nThe %s on %s could have helped, but it was spent." % [_name_at(rescuer), Chess.square_name(rescuer)]
+			message += "\n" + tr("The %s on %s could have helped, but it was spent.") % [_name_at(rescuer), Chess.square_name(rescuer)]
 	open(ChoiceModal.new(title, message, [
 		["Rematch", _restart, true],
 		["See the board", Callable()],
@@ -228,7 +233,7 @@ func _select(sq: int) -> void:
 	var state := game.current()
 	var light := game.engine.lender_for(state, sq)
 	if light >= 0:
-		_hud.say("%s may also move like the %s" % [_name_at(sq), Chess.TYPE_NAMES[absi(state.squares[light])]],
+		_hud.say(tr("%s may also move like the %s") % [_name_at(sq), _name_at(light)],
 			Palette.pale(state.side))
 	else:
 		_hud.clear_message()
@@ -256,7 +261,7 @@ func _commit(sq: int, dragged: bool) -> void:
 
 
 func _name_at(sq: int) -> String:
-	return Chess.TYPE_NAMES[absi(game.current().squares[sq])]
+	return tr(Chess.TYPE_NAMES[absi(game.current().squares[sq])])
 
 
 ## Says why something is impossible, in the words of the rules engine.
@@ -264,11 +269,11 @@ func _reject(from: int, to: int) -> void:
 	var text := ""
 	match game.engine.refusal(game.current(), from, to):
 		RulesEngine.Refusal.SPENT:
-			text = "This %s is spent. It rests this turn." % _name_at(from)
+			text = tr("This %s is spent. It rests this turn.") % _name_at(from)
 		RulesEngine.Refusal.NO_MOVES:
-			text = "This %s has nowhere to go." % _name_at(from)
+			text = tr("This %s has nowhere to go.") % _name_at(from)
 		RulesEngine.Refusal.UNREACHABLE:
-			text = "The %s cannot reach %s." % [_name_at(from), Chess.square_name(to)]
+			text = tr("The %s cannot reach %s.") % [_name_at(from), Chess.square_name(to)]
 		RulesEngine.Refusal.KING_IN_CHECK:
 			text = "You are in check. That does not stop it."
 		RulesEngine.Refusal.EXPOSES_KING:
@@ -289,10 +294,10 @@ func _inspect(sq: int) -> void:
 	Audio.play("select", 0.8)
 	if game.engine.is_spent(state, sq):
 		_view.select(sq, [], true)
-		_hud.say("Enemy %s is spent: it rests next turn." % _name_at(sq))
+		_hud.say(tr("Enemy %s is spent: it rests next turn.") % _name_at(sq))
 		return
 	_view.select(sq, game.engine.pseudo_moves_from(state, sq), true)
-	_hud.say("Enemy %s: squares it can reach" % _name_at(sq))
+	_hud.say(tr("Enemy %s: squares it can reach") % _name_at(sq))
 
 
 func _refresh_threats() -> void:
@@ -318,7 +323,7 @@ func _on_action(action_name: StringName) -> void:
 		&"threats":
 			_refresh_threats()
 			if _hud.threats_on():
-				_hud.say("Hatched squares are attacked by %s" % Chess.side_name(Chess.other(game.side_to_move())))
+				_hud.say(tr("Hatched squares are attacked by %s") % Chess.side_name(Chess.other(game.side_to_move())))
 		&"rules":
 			open(RulesModal.new())
 
@@ -332,7 +337,7 @@ func _open_menu() -> void:
 	# Ending the game mid-animation would race the board, so wait for the turn.
 	if _input.enabled:
 		options.append(["Agree a draw", _offer_draw])
-		options.append(["%s resigns" % Chess.side_name(side), _confirm_resign])
+		options.append([tr("%s resigns") % Chess.side_name(side), _confirm_resign])
 		options.append(["Restart", _confirm_restart])
 	options.append(["Settings", func() -> void: open(SettingsModal.new())])
 	options.append(["Save and quit to menu", _leave])
@@ -348,7 +353,7 @@ func _offer_draw() -> void:
 
 func _confirm_resign() -> void:
 	var side := game.side_to_move()
-	open(ChoiceModal.new("RESIGN?", "%s gives up the game." % Chess.side_name(side), [
+	open(ChoiceModal.new("RESIGN?", tr("%s gives up the game.") % Chess.side_name(side), [
 		["Keep playing", Callable(), true],
 		["Resign", func() -> void:
 			game.resign(side)
@@ -380,7 +385,7 @@ func _request_undo() -> void:
 	if _undo_policy() == Settings.UndoPolicy.FREE:
 		_undo()
 		return
-	var message := "Return to the position before %s?" % game.notations[-1]
+	var message := tr("Return to the position before %s?") % game.notations[-1]
 	var dialog := open(AgreementModal.new("TAKE BACK?", message)) as AgreementModal
 	dialog.agreed.connect(_undo)
 

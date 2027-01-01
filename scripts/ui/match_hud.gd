@@ -114,7 +114,7 @@ func show_match(game: MatchState) -> void:
 	_idle_message = ""
 	if not game.moves.is_empty():
 		var mover := Chess.side_of(game.last_move().piece)
-		_idle_message = "%s played %s" % [Chess.side_name(mover), game.notations[-1]]
+		_idle_message = tr("%s played %s") % [Chess.side_name(mover), game.notations[-1]]
 	_message_timer.stop()
 	_write(_idle_message, Palette.MUTED)
 
@@ -124,9 +124,9 @@ func _light_text(game: MatchState, side: int) -> String:
 	var sq := state.radiant[side]
 	if sq < 0:
 		return ""
-	var text := "%s %s spent" % [Chess.TYPE_NAMES[absi(state.squares[sq])], Chess.square_name(sq)]
+	var text := tr("%s %s spent") % [tr(Chess.TYPE_NAMES[absi(state.squares[sq])]), Chess.square_name(sq)]
 	var count := game.engine.borrowers(state, side).size()
-	return text + (", lends to %d" % count if count > 0 else "")
+	return text + (tr(", lends to %d") % count if count > 0 else "")
 
 
 ## A line of feedback for the player to move.
@@ -169,7 +169,7 @@ func announce_turn(side: int) -> void:
 		return
 	if _banner_tween != null:
 		_banner_tween.kill()
-	_banner_text.text = "%s'S TURN" % Chess.side_name(side).to_upper()
+	_banner_text.text = tr("%s'S TURN") % Chess.side_name(side).to_upper()
 	_banner_text.add_theme_color_override("font_color", Palette.glow(side))
 	_banner.size = Vector2(200, 44)
 	_banner.pivot_offset = _banner.size * 0.5

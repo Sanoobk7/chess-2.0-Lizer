@@ -3,6 +3,7 @@ extends Modal
 ## All preferences. Each row is one large touch target that cycles its value.
 
 const ROWS: Array[Array] = [
+	["language", "Language", ["Automatic", "English", "Tiếng Việt"]],
 	["motion", "Motion", ["Full", "Brisk", "Instant"]],
 	["reduced_effects", "Visual effects", ["Full", "Reduced"]],
 	["seating", "Seating", ["Pass phone", "Across table"]],
@@ -51,7 +52,7 @@ func _add_choice(key: String, title: String, options: Array) -> void:
 		Settings.set_value(key, next == 1 if Settings.get_value(key) is bool else next)
 		refresh.call()
 	var button := UiKit.button("", advance)
-	button.custom_minimum_size.y = 46
+	button.custom_minimum_size.y = 42
 	var line := UiKit.row(8)
 	line.set_anchors_preset(Control.PRESET_FULL_RECT)
 	line.offset_left = 12

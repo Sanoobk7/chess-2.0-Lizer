@@ -15,9 +15,9 @@ func _init(side: int) -> void:
 	var emblem := UiKit.image(UiKit.emblem(side))
 	emblem.custom_minimum_size = Vector2(0, 40)
 	body.add_child(emblem)
-	body.add_child(UiKit.heading("PASS TO %s" % Chess.side_name(side).to_upper(), Palette.glow(side)))
+	body.add_child(UiKit.heading(tr("PASS TO %s") % Chess.side_name(side).to_upper(), Palette.glow(side)))
 	body.add_child(UiKit.label("Ready when you are.", Palette.MUTED, true))
-	var ready_button := UiKit.button("I am %s" % Chess.side_name(side), close, true)
+	var ready_button := UiKit.button(tr("I am %s") % Chess.side_name(side), close, true)
 	ready_button.custom_minimum_size.y = 56
 	body.add_child(ready_button)
 

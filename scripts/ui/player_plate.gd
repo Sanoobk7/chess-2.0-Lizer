@@ -41,7 +41,7 @@ func setup(side: int) -> void:
 
 func show_state(active: bool, headline: String, detail: String, alert: bool, captured: Array[int]) -> void:
 	modulate = Color.WHITE if active else Color(0.76, 0.76, 0.80)
-	_name.text = Chess.side_name(_side).to_upper() + ("  " + headline if headline != "" else "")
+	_name.text = Chess.side_name(_side).to_upper() + ("  " + tr(headline) if headline != "" else "")
 	_name.add_theme_color_override("font_color", Color("ff9a86") if alert else Palette.pale(_side))
 	_status.text = detail
 	_status.visible = detail != ""

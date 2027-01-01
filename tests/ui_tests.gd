@@ -288,3 +288,100 @@ func test_whole_random_games_keep_view_and_rules_in_step(driver: UiDriver) -> vo
 			matches = matches and shown == state.squares[sq]
 		equal(matches, true, "sprites equal position after %s" % choice.code())
 	equal(screen.game.moves.size() > 60, true, "long game")
+
+
+func _strings() -> Dictionary[String, String]:
+	var table: Dictionary[String, String] = {}
+	var file := FileAccess.open("res://data/strings.csv", FileAccess.READ)
+	file.get_csv_line()
+	while not file.eof_reached():
+		var line := file.get_csv_line()
+		if line.size() == 2:
+			table[line[0]] = line[1]
+	return table
+
+
+func _placeholders(text: String) -> Array[String]:
+	var found: Array[String] = []
+	var pattern := RegEx.create_from_string("%[sd]")
+	for hit in pattern.search_all(text):
+		found.append(hit.get_string())
+	return found
+
+
+func test_translations_are_complete_and_drawable(driver: UiDriver) -> void:
+	var table := _strings()
+	equal(table.size() > 100, true, "table loaded")
+	for key in table:
+		equal(_placeholders(table[key]), _placeholders(key), "placeholders of '%s'" % key)
+		equal(table[key].strip_edges() != "", true, "translation of '%s'" % key)
+		for character in key + table[key]:
+			if character != "\n" and not (UiKit.BODY.has_char(character.unicode_at(0)) and UiKit.TITLE.has_char(character.unicode_at(0))):
+				equal(character, "a drawable character", "glyph used in '%s'" % key)
+	await driver.frames(1)
+
+
+## Any visible label or button whose text is still an English key.
+func _untranslated(node: Node, table: Dictionary[String, String]) -> Array[String]:
+	var found: Array[String] = []
+	for child in node.get_children():
+		if (child is Label or child is Button) and child.is_visible_in_tree():
+			var shown: String = child.atr(child.text)
+			if table.has(shown) and table[shown] != shown:
+				found.append(shown)
+			elif not table.has(child.text):
+				for word: String in [" the ", " is ", "played", "spent", "turn", " wins"]:
+					if (" " + shown.to_lower() + " ").contains(word):
+						found.append(shown)
+		found.append_array(_untranslated(child, table))
+	return found
+
+
+func _check_screen(driver: UiDriver, table: Dictionary[String, String], label: String) -> void:
+	await driver.frames(3)
+	equal(_untranslated(driver.main, table), [] as Array[String], "English left on " + label)
+	for panel: PanelContainer in driver.main.find_children("*", "PanelContainer", true, false):
+		if panel.is_visible_in_tree():
+			equal(panel.size.x <= 360.0 and panel.size.y <= 640.0, true, "%s fits a small phone, size %s" % [label, panel.size])
+
+
+func test_every_screen_in_vietnamese(driver: UiDriver) -> void:
+	var table := _strings()
+	Settings.set_value("language", Settings.Language.VIETNAMESE)
+	await _check_screen(driver, table, "menu")
+	var menu := driver.main._screen as Screen
+	for modal: Modal in [SettingsModal.new(), CreditsModal.new(), RulesModal.new()]:
+		menu.open(modal)
+		await _check_screen(driver, table, str(modal.get_script().get_global_name()))
+		if modal is RulesModal:
+			for page in 4:
+				modal._turn(1)
+				await _check_screen(driver, table, "rules page %d" % (page + 2))
+		modal.close()
+	await driver.press("Play local PvP")
+	await driver.frames(3)
+	var screen := await _play(driver, "6k1/5ppp/2p5/3r4/2b5/2P2P2/1P3P1P/R4NK1 w - - 0 24 f1 d5")
+	await driver.tap_square("f1")
+	await _check_screen(driver, table, "refusal")
+	equal(screen._hud._messages[0].text, "Mã này kiệt sức, phải nghỉ lượt này.", "refusal in Vietnamese")
+	for action: StringName in [&"moves", &"menu"]:
+		screen._on_action(action)
+		await _check_screen(driver, table, action)
+		screen._top_modal().close()
+	for opener: Callable in [screen._offer_draw, screen._confirm_resign, screen._confirm_restart]:
+		opener.call()
+		await _check_screen(driver, table, opener.get_method())
+		screen._top_modal().close()
+	screen.open(PassScreen.new(Chess.Side.LUNA))
+	await _check_screen(driver, table, "pass screen")
+	screen._top_modal().close()
+	await driver.move("a1a8")
+	await _check_screen(driver, table, "checkmate")
+	Settings.set_value("language", Settings.Language.ENGLISH)
+
+
+func test_language_button_switches_at_once(driver: UiDriver) -> void:
+	await driver.press("Tiếng Việt")
+	equal(TranslationServer.get_locale(), "vi", "Vietnamese")
+	await driver.press("English")
+	equal(TranslationServer.get_locale(), "en", "English again")

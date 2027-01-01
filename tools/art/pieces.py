@@ -8,7 +8,7 @@ cleanup pass removes orphan pixels so shading reads as deliberate clusters.
 import numpy as np, sys
 from PIL import Image
 from palette import *
-W,H=40,50; BASE=5           # sprite size; y of the ground line from the bottom
+W,H=40,54; BASE=9           # sprite size; y of the ground line from the bottom
 TILT=np.radians(27)
 def v(*a): return np.array(a,float)
 # --- primitives: p is (n,3); y is up, z towards the viewer ------------------

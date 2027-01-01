@@ -15,9 +15,11 @@ func start(settings := {}) -> void:
 	var store := tree.root.get_node("Settings")
 	store.persistent = false
 	store._values = store.DEFAULTS.duplicate()
+	store._values["language"] = store.Language.ENGLISH
 	MatchStorage.path = "user://test_match.json"
 	store._values.merge({"seen_rules": true}, true)
 	store._values.merge(settings, true)
+	store.apply_language()
 	MatchStorage.clear()
 	main = load("res://scenes/main/main.tscn").instantiate()
 	tree.root.add_child(main)

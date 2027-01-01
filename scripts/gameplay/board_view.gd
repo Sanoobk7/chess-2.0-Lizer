@@ -432,7 +432,7 @@ func _draw_coordinates() -> void:
 
 func _draw_mark(text: String, at: Vector2) -> void:
 	var width := COORDINATE_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	_coordinates.draw_string(COORDINATE_FONT, (at + Vector2(-width * 0.5, 4.5 if at.y < BoardGeometry.HALF else 3.0)).round(), text,
+	_coordinates.draw_string(COORDINATE_FONT, (at + Vector2(-width * 0.5, 4.5 if at.y < BoardGeometry.HALF else 4.0)).round(), text,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("d6a860"))
 
 
