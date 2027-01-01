@@ -19,8 +19,9 @@ touch ─> BoardInput ─> MatchScreen ─> MatchState ─> RulesEngine
 | `scripts/audio`, `core`, `systems` | sound, app root, settings, match storage | - |
 | `resources/pieces` | One `PieceDefinition` per piece: sprites, travel style, timings, weight. Tunable in the Inspector. | |
 | `resources` and `assets` | art, audio, fonts, one shader | |
+| `data/strings.csv` | Translations. The English text is the key, so controls translate themselves; only formatted sentences call `tr()`. | |
 | `tests` | Rules suites, interface tests, touch driver | |
-| `tools` | `art/` and `audio/` generators, `sim/` C++ ruleset laboratory | |
+| `tools` | `art/` and `audio/` and `fonts/` generators, `sim/` C++ ruleset laboratory | |
 
 ## Principles
 
@@ -40,7 +41,7 @@ skips unchanged frames; ambient light advances every 0.18 s. Pieces share one sm
 
 ```
 cd tools/art   && python3 pieces.py ../../assets/sprites/pieces && python3 board.py ../../assets/sprites
-cd ../..       && python3 tools/icon.py && python3 tools/audio/synth.py assets/audio     # numpy, Pillow, ffmpeg
+cd ../..       && python3 tools/icon.py && python3 tools/fonts/vietnamese.py && python3 tools/audio/synth.py assets/audio     # numpy, Pillow, ffmpeg
 g++ -O3 -march=native -std=c++20 -pthread tools/sim/sim.cpp -o sim && ./sim play glow8 200 4 4
 ```
 

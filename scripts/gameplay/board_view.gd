@@ -206,6 +206,7 @@ func play_move(move: ChessMove, state: BoardState, engine: RulesEngine, dragged 
 		if move.is_borrowed():
 			_show_borrowing(move, mover)
 			await get_tree().create_timer(0.16 * speed).timeout
+		_retire_light(mover.side)
 		if move.is_castle():
 			_slide_castling_rook(move, speed)
 		if not dragged:
@@ -228,6 +229,14 @@ func play_move(move: ChessMove, state: BoardState, engine: RulesEngine, dragged 
 	if speed > 0.0:
 		await PieceAnimator.settle(mover, speed, victim != null)
 	settled.emit()
+
+
+## The side's old light ends the moment its next piece sets off.
+func _retire_light(side: int) -> void:
+	overlay.lights[side] = Chess.NO_SQUARE
+	overlay.borrowers[side] = PackedInt32Array()
+	overlay.queue_redraw()
+	badges.queue_redraw()
 
 
 func _show_borrowing(move: ChessMove, mover: PieceSprite) -> void:

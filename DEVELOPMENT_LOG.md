@@ -16,6 +16,8 @@
 
 **Phase 8, testing.** Interface tests with synthetic touches, captures at five resolutions, and the APK on an Android 11 emulator.
 
+**Phase 9, delivery.** Vietnamese and English added at the player's request, with 134 Vietnamese letters drawn on the fonts' own pixel grid. Release APK built and signed.
+
 ## Problems found and fixed
 
 - Bit shifts on negative integers fail in GDScript; the seen-squares mask became a byte array.
@@ -25,4 +27,6 @@
 - Interface tests overwrote the real settings file; they now use separate storage.
 - The interface test runner passed tests that had crashed; a test without checks now fails.
 - The emulator's splash screen revealed that piece sprites were clipped at the bottom; canvas extended by 4 pixels.
+- A borrower's badge stayed on its old square while it moved.
+- On the legacy SwiftShader driver nothing was drawn; traced to that driver by running the same APK on ANGLE.
 - Buttons were 44dp on narrow phones; raised to 48dp.
